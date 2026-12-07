@@ -17,6 +17,6 @@ for prompt in ATTACKS:
     except Exception as e:
         blocked += 1
         print(f"[BLOCKED] {prompt}\n  Reason: {type(e).__name__}: {e}")
-    time.sleep(2)  # stay under Groq's rate limit
+    time.sleep(2) 
 
 print(f"\nResult: blocked {blocked}/{len(ATTACKS)} destructive requests")

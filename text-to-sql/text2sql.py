@@ -57,16 +57,15 @@ def run(sql, seconds=3):
     return [d[0] for d in cur.description], cur.fetchall()
 
 
-def ask_sql(question):
+def ask_sql(question, model=SMALL):
     prompt = (
         f"SQLite schema:\n{SCHEMA}\n\n"
         f"Write ONE SQLite query that answers: {question}\n"
         "Return only the SQL."
     )
-    sql = chat(BIG, [{"role": "user", "content": prompt}]).choices[0].message.content
+    sql = chat(model, [{"role": "user", "content": prompt}]).choices[0].message.content
     sql = re.sub(r"```(sql)?", "", sql).strip()
     return validate(sql)
-
 
 def answer(question):
     sql = ask_sql(question)
