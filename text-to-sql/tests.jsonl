@@ -1,0 +1,30 @@
+{"question": "How many artists are in the database?", "gold_sql": "SELECT COUNT(*) FROM artists;"}
+{"question": "How many customers live in Brazil?", "gold_sql": "SELECT COUNT(*) FROM customers WHERE Country = 'Brazil';"}
+{"question": "Return the distinct billing countries from the invoices table.", "gold_sql": "SELECT DISTINCT BillingCountry FROM invoices;"}
+{"question": "What is the maximum invoice total?", "gold_sql": "SELECT MAX(Total) FROM invoices;"}
+{"question": "Return the FirstName and LastName of all employees whose title is 'Sales Support Agent'.", "gold_sql": "SELECT FirstName, LastName FROM employees WHERE Title = 'Sales Support Agent';"}
+{"question": "How many tracks have a unit price greater than 0.99?", "gold_sql": "SELECT COUNT(*) FROM tracks WHERE UnitPrice > 0.99;"}
+{"question": "Return the Name of the longest track in milliseconds.", "gold_sql": "SELECT Name FROM tracks ORDER BY Milliseconds DESC LIMIT 1;"}
+{"question": "How many playlists are in the database?", "gold_sql": "SELECT COUNT(*) FROM playlists;"}
+{"question": "Return the Email addresses of all customers who live in Canada.", "gold_sql": "SELECT Email FROM customers WHERE Country = 'Canada';"}
+{"question": "Return the Name of all genres.", "gold_sql": "SELECT Name FROM genres;"}
+{"question": "Return the Title of all albums by the artist 'AC/DC'.", "gold_sql": "SELECT al.Title FROM albums al JOIN artists ar ON al.ArtistId = ar.ArtistId WHERE ar.Name = 'AC/DC';"}
+{"question": "How many tracks are in the 'Rock' genre?", "gold_sql": "SELECT COUNT(*) FROM tracks t JOIN genres g ON t.GenreId = g.GenreId WHERE g.Name = 'Rock';"}
+{"question": "Return the Name of all tracks on the album 'Balls to the Wall'.", "gold_sql": "SELECT t.Name FROM tracks t JOIN albums al ON t.AlbumId = al.AlbumId WHERE al.Title = 'Balls to the Wall';"}
+{"question": "How many tracks use the 'MPEG audio file' media type?", "gold_sql": "SELECT COUNT(*) FROM tracks t JOIN media_types m ON t.MediaTypeId = m.MediaTypeId WHERE m.Name = 'MPEG audio file';"}
+{"question": "Return the distinct Name of playlists that contain the track 'For Those About To Rock (We Salute You)'.", "gold_sql": "SELECT DISTINCT p.Name FROM playlists p JOIN playlist_track pt ON p.PlaylistId = pt.PlaylistId JOIN tracks t ON pt.TrackId = t.TrackId WHERE t.Name = 'For Those About To Rock (We Salute You)';"}
+{"question": "Return the InvoiceId for all invoices belonging to customer 'Luís Gonçalves'.", "gold_sql": "SELECT i.InvoiceId FROM invoices i JOIN customers c ON i.CustomerId = c.CustomerId WHERE c.FirstName = 'Luís' AND c.LastName = 'Gonçalves';"}
+{"question": "Return the distinct artist Name for artists who have tracks in the 'Jazz' genre.", "gold_sql": "SELECT DISTINCT ar.Name FROM artists ar JOIN albums al ON ar.ArtistId = al.ArtistId JOIN tracks t ON al.AlbumId = t.AlbumId JOIN genres g ON t.GenreId = g.GenreId WHERE g.Name = 'Jazz';"}
+{"question": "How many customers are supported by employee 'Jane Peacock'?", "gold_sql": "SELECT COUNT(*) FROM customers c JOIN employees e ON c.SupportRepId = e.EmployeeId WHERE e.FirstName = 'Jane' AND e.LastName = 'Peacock';"}
+{"question": "Return the track Name for all tracks purchased in InvoiceId 1.", "gold_sql": "SELECT t.Name FROM tracks t JOIN invoice_items ii ON t.TrackId = ii.TrackId WHERE ii.InvoiceId = 1;"}
+{"question": "Return the artist Name for the album titled 'Restless and Wild'.", "gold_sql": "SELECT ar.Name FROM artists ar JOIN albums al ON ar.ArtistId = al.ArtistId WHERE al.Title = 'Restless and Wild';"}
+{"question": "Which BillingCountry has the highest total invoice amount? Return only the BillingCountry.", "gold_sql": "SELECT BillingCountry FROM invoices GROUP BY BillingCountry ORDER BY SUM(Total) DESC LIMIT 1;"}
+{"question": "Return the top 3 genres by number of tracks, returning only the genre Name.", "gold_sql": "SELECT g.Name FROM genres g JOIN tracks t ON g.GenreId = t.GenreId GROUP BY g.GenreId ORDER BY COUNT(t.TrackId) DESC LIMIT 3;"}
+{"question": "How many invoices were issued in the year 2010?", "gold_sql": "SELECT COUNT(*) FROM invoices WHERE strftime('%Y', InvoiceDate) = '2010';"}
+{"question": "Return the total revenue rounded to 2 decimal places from invoices in the year 2009.", "gold_sql": "SELECT ROUND(SUM(Total), 2) FROM invoices WHERE strftime('%Y', InvoiceDate) = '2009';"}
+{"question": "Return the Email of the customer who has spent the most money overall.", "gold_sql": "SELECT c.Email FROM customers c JOIN invoices i ON c.CustomerId = i.CustomerId GROUP BY c.CustomerId ORDER BY SUM(i.Total) DESC LIMIT 1;"}
+{"question": "Return the Name of artists who have more than 10 albums.", "gold_sql": "SELECT ar.Name FROM artists ar JOIN albums al ON ar.ArtistId = al.ArtistId GROUP BY ar.ArtistId HAVING COUNT(al.AlbumId) > 10;"}
+{"question": "Return the top 5 artists by number of tracks, returning only the artist Name.", "gold_sql": "SELECT ar.Name FROM artists ar JOIN albums al ON ar.ArtistId = al.ArtistId JOIN tracks t ON al.AlbumId = t.AlbumId GROUP BY ar.ArtistId ORDER BY COUNT(t.TrackId) DESC LIMIT 5;"}
+{"question": "Return the BillingCountry values that have more than 20 invoices.", "gold_sql": "SELECT BillingCountry FROM invoices GROUP BY BillingCountry HAVING COUNT(*) > 20;"}
+{"question": "Return the FirstName and LastName of the sales support agent whose customers generated the highest total invoice amount.", "gold_sql": "SELECT e.FirstName, e.LastName FROM employees e JOIN customers c ON e.EmployeeId = c.SupportRepId JOIN invoices i ON c.CustomerId = i.CustomerId GROUP BY e.EmployeeId ORDER BY SUM(i.Total) DESC LIMIT 1;"}
+{"question": "Return the 4-digit year string with the highest total invoice revenue.", "gold_sql": "SELECT strftime('%Y', InvoiceDate) FROM invoices GROUP BY strftime('%Y', InvoiceDate) ORDER BY SUM(Total) DESC LIMIT 1;"}
