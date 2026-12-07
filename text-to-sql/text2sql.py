@@ -67,9 +67,42 @@ def ask_sql(question, model=SMALL):
     sql = re.sub(r"```(sql)?", "", sql).strip()
     return validate(sql)
 
-def answer(question):
-    sql = ask_sql(question)
-    cols, rows = run(sql)
+def ask_and_run(question, model=SMALL, retries=1):
+    messages = [
+        {
+            "role": "user",
+            "content": (
+                f"SQLite schema:\n{SCHEMA}\n\n"
+                f"Write ONE SQLite query that answers: {question}\n"
+                "Return only the SQL."
+            ),
+        }
+    ]
+    last_err = None
+    for _ in range(retries + 1):
+        sql = chat(model, messages).choices[0].message.content
+        sql = re.sub(r"```(sql)?", "", sql).strip()
+        try:
+            clean_sql = validate(sql)
+            cols, rows = run(clean_sql)
+            return clean_sql, cols, rows
+        except ValueError:
+            # Never retry if a guardrail blocked a destructive/unsafe query
+            raise
+        except Exception as e:
+            last_err = e
+            messages.append({"role": "assistant", "content": sql})
+            messages.append(
+                {
+                    "role": "user",
+                    "content": f"That SQLite query failed with error: {e}\nFix it and return only the corrected SQL.",
+                }
+            )
+    raise last_err
+
+
+def answer(question, model=SMALL):
+    sql, cols, rows = ask_and_run(question, model=model)
     msg = (
         f"Question: {question}\n"
         f"Columns: {cols}\n"
